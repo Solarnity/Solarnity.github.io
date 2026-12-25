@@ -1,47 +1,47 @@
 export const uiBlue = {
   panel:
-    "rounded-lg border border-sky-300/10 bg-[#0a1226]/60 backdrop-blur-xl shadow-2xl",
+    "rounded-2xl border border-purple-200/[0.15] bg-white/[0.05] backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]",
   btnPrimary:
-    "rounded-lg bg-[#3B82F6] text-white font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-[#5B9BFF] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
+    "rounded-xl bg-[#A855F7] text-white font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-[#C084FC] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-[0_6px_22px_rgba(168,85,247,0.3)]",
   btnGhost:
-    "rounded-lg border border-white/10 bg-white/[0.04] text-white/80 font-mono tracking-wide transition-all duration-300 hover:border-white/20 hover:bg-white/[0.09] hover:text-white active:scale-[0.98] disabled:opacity-30 disabled:pointer-events-none cursor-pointer",
+    "rounded-xl border border-white/[0.13] bg-white/[0.055] text-white/85 font-mono tracking-wide backdrop-blur-xl transition-all duration-300 hover:border-purple-300/35 hover:bg-white/[0.11] hover:text-white active:scale-[0.98] disabled:opacity-30 disabled:pointer-events-none cursor-pointer",
   btnDanger:
-    "rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300 font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-rose-500/20 hover:text-rose-200 active:scale-[0.98] cursor-pointer",
+    "rounded-xl border border-rose-500/40 bg-rose-500/12 text-rose-300 font-mono font-semibold tracking-wide backdrop-blur-xl transition-all duration-300 hover:bg-rose-500/22 hover:text-rose-200 active:scale-[0.98] cursor-pointer",
   optionIdle:
-    "border-white/10 bg-white/[0.03] text-white/80 hover:border-white/25 hover:bg-white/[0.07]",
+    "border-white/[0.12] bg-white/[0.05] text-white/85 backdrop-blur-xl hover:border-purple-300/35 hover:bg-white/[0.10]",
   optionSelected:
-    "border-[#3B82F6]/60 bg-[#3B82F6]/15 text-white shadow-[0_0_18px_rgba(59,130,246,0.15)]",
+    "border-[#A855F7]/75 bg-[#A855F7]/20 text-white backdrop-blur-xl shadow-[0_0_20px_rgba(168,85,247,0.22),inset_0_1px_0_rgba(255,255,255,0.14)]",
   optionCorrect:
-    "border-emerald-500/50 bg-emerald-950/30 text-emerald-300",
+    "border-emerald-500/55 bg-emerald-950/35 text-emerald-300 backdrop-blur-xl",
   optionWrong:
-    "border-rose-500/60 bg-rose-950/30 text-rose-300",
+    "border-rose-500/60 bg-rose-950/35 text-rose-300 backdrop-blur-xl",
   label:
-    "font-mono text-[10px] uppercase tracking-widest text-white/40",
+    "font-mono text-[10px] uppercase tracking-widest text-white/50",
   input:
-    "rounded-lg border border-white/10 bg-white/[0.04] text-white outline-none transition-all focus:border-[#3B82F6] focus:bg-white/[0.07] focus:shadow-[0_0_15px_rgba(59,130,246,0.2)]",
+    "rounded-xl border border-white/[0.14] bg-white/[0.06] text-white backdrop-blur-xl outline-none transition-all focus:border-[#A855F7] focus:bg-white/[0.10] focus:shadow-[0_0_18px_rgba(168,85,247,0.26)]",
 };
 
 export const uiAmber = {
   panel:
-    "rounded-2xl border border-amber-200/10 bg-[#14100a]/60 backdrop-blur-xl shadow-2xl",
+    "rounded-2xl border border-orange-200/[0.16] bg-white/[0.06] backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.14)]",
   btnPrimary:
-    "rounded-xl bg-[#F5B301] text-black font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-[#FFC933] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
+    "rounded-xl bg-[#FA9419] text-black font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-[#FFB047] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-[0_6px_22px_rgba(250,148,25,0.32)]",
   btnGhost:
-    "rounded-xl border border-white/10 bg-white/[0.04] text-white/80 font-mono tracking-wide transition-all duration-300 hover:border-white/20 hover:bg-white/[0.09] hover:text-white active:scale-[0.98] disabled:opacity-30 disabled:pointer-events-none cursor-pointer",
+    "rounded-xl border border-white/[0.14] bg-white/[0.06] text-white/85 font-mono tracking-wide backdrop-blur-xl transition-all duration-300 hover:border-[#FA9419]/40 hover:bg-white/[0.12] hover:text-white active:scale-[0.98] disabled:opacity-30 disabled:pointer-events-none cursor-pointer",
   btnDanger:
-    "rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 font-mono font-semibold tracking-wide transition-all duration-300 hover:bg-rose-500/20 hover:text-rose-200 active:scale-[0.98] cursor-pointer",
+    "rounded-xl border border-rose-500/40 bg-rose-500/12 text-rose-300 font-mono font-semibold tracking-wide backdrop-blur-xl transition-all duration-300 hover:bg-rose-500/22 hover:text-rose-200 active:scale-[0.98] cursor-pointer",
   optionIdle:
-    "border-white/10 bg-white/[0.03] text-white/80 hover:border-white/25 hover:bg-white/[0.07]",
+    "border-white/[0.13] bg-white/[0.055] text-white/85 backdrop-blur-xl hover:border-[#FA9419]/45 hover:bg-white/[0.11]",
   optionSelected:
-    "border-[#F5B301]/60 bg-[#F5B301]/15 text-white shadow-[0_0_18px_rgba(245,179,1,0.15)]",
+    "border-[#FA9419]/75 bg-[#FA9419]/22 text-white backdrop-blur-xl shadow-[0_0_20px_rgba(250,148,25,0.24),inset_0_1px_0_rgba(255,255,255,0.14)]",
   optionCorrect:
-    "border-emerald-500/50 bg-emerald-950/30 text-emerald-300",
+    "border-emerald-500/55 bg-emerald-950/35 text-emerald-300 backdrop-blur-xl",
   optionWrong:
-    "border-rose-500/60 bg-rose-950/30 text-rose-300",
+    "border-rose-500/60 bg-rose-950/35 text-rose-300 backdrop-blur-xl",
   label:
-    "font-mono text-[10px] uppercase tracking-widest text-white/40",
+    "font-mono text-[10px] uppercase tracking-widest text-white/50",
   input:
-    "rounded-xl border border-white/10 bg-white/[0.04] text-white outline-none transition-all focus:border-[#F5B301] focus:bg-white/[0.07] focus:shadow-[0_0_15px_rgba(245,179,1,0.2)]",
+    "rounded-xl border border-white/[0.15] bg-white/[0.065] text-white backdrop-blur-xl outline-none transition-all focus:border-[#FA9419] focus:bg-white/[0.11] focus:shadow-[0_0_18px_rgba(250,148,25,0.28)]",
 };
 
 export const uiWin98 = {
@@ -72,4 +72,23 @@ export const uiWin98 = {
   scroll: "[scrollbar-color:#808080_#dfdfdf]",
   pillar: "bg-[#C0C0C0] shadow-[inset_2px_2px_#F0F0F0,inset_-2px_-2px_#808080]",
   fill: "bg-[#A0A0A0] shadow-[inset_2px_2px_#F0F0F0,inset_-2px_-2px_#808080]",
+};
+
+export const uiGlassMono = {
+  panel:
+    "rounded-2xl border border-white/[0.11] bg-white/[0.035] backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)]",
+  panelSubtle:
+    "rounded-xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
+  btnPrimary:
+    "rounded-xl bg-white text-black font-mono font-semibold tracking-wide transition-all duration-200 hover:bg-neutral-200 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-[0_6px_22px_rgba(255,255,255,0.14)]",
+  btnGhost:
+    "rounded-xl border border-white/[0.11] bg-white/[0.04] text-white/80 font-mono tracking-wide transition-all duration-200 hover:border-white/25 hover:bg-white/[0.10] hover:text-white active:scale-[0.98] disabled:opacity-30 disabled:pointer-events-none cursor-pointer",
+  btnActive:
+    "rounded-xl border border-white/35 bg-white/[0.16] text-white font-mono font-semibold tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] cursor-pointer",
+  btnDanger:
+    "rounded-xl border border-white/15 bg-white/[0.04] text-white/70 font-mono tracking-wide transition-all duration-200 hover:border-white/35 hover:bg-white/[0.12] hover:text-white active:scale-[0.98] cursor-pointer",
+  label:
+    "font-mono text-[10px] uppercase tracking-[0.18em] text-white/45",
+  input:
+    "rounded-xl border border-white/[0.12] bg-black/35 text-white placeholder:text-white/30 outline-none transition-all focus:border-white/40 focus:bg-black/50",
 };

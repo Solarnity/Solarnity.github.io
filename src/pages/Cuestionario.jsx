@@ -7,7 +7,7 @@ import { uiBlue as ui } from "../components/Layout/themes";
 import DotGrid from "../components/Effects/DotGrid";
 import { BorderGlowCard } from "../components/Effects/BorderGlowCard";
 
-const BLUE_RGB = [59, 130, 246];
+const QUIZ_RGB = [168, 85, 247];
 
 const Cuestionario = () => {
   const [cuestionarioData, setCuestionarioData] = useState(null);
@@ -223,8 +223,16 @@ const Cuestionario = () => {
   return (
     <PageShell
       maxWidth="max-w-4xl"
-      baseClass="bg-[#060a14]"
-      backdrop={<DotGrid color={BLUE_RGB} />}
+      baseClass="bg-[#0e0a17]"
+      backdrop={
+        <DotGrid
+          color={QUIZ_RGB}
+          gap={26}
+          dotRadius={2}
+          baseAlpha={0.3}
+          waveAlpha={0.3}
+        />
+      }
     >
       <div
         className={
@@ -266,7 +274,7 @@ const Cuestionario = () => {
 
         {!mostrarContenido && !cargando && (
           <div className="mx-auto w-full max-w-2xl">
-            <BorderGlowCard glowColor="#3B82F6" className="w-full">
+            <BorderGlowCard glowColor="#A855F7" glassy className="w-full">
               <div className="relative z-10 p-5 sm:p-8 text-center space-y-3 font-mono">
                 <p className="font-bold uppercase tracking-widest text-xs text-white/80">
                   Cargar Cuestionario
@@ -284,7 +292,7 @@ const Cuestionario = () => {
                     type="checkbox"
                     checked={esAleatorio}
                     onChange={() => setEsAleatorio(!esAleatorio)}
-                    className="checkbox checkbox-xs rounded-md border-white/30 [--chkbg:#3B82F6] [--chkfg:white]"
+                    className="checkbox checkbox-xs rounded-md border-white/30 [--chkbg:#A855F7] [--chkfg:white]"
                   />
                   <span className="text-[10px] font-bold text-white/60">
                     MODO ALEATORIO (PREGUNTAS Y OPCIONES)
@@ -377,7 +385,7 @@ const Cuestionario = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#3B82F6]/30 bg-[#3B82F6]/10 p-3">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#A855F7]/35 bg-[#A855F7]/12 backdrop-blur-xl p-3">
                       <div>
                         <p className="font-bold text-xs text-white">RECURSO DE APOYO</p>
                         <p className="text-[10px] text-white/60">

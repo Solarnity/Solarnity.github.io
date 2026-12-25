@@ -48,7 +48,7 @@ const MsgBox = ({ kind, reduce, children }) => (
     >
       {MSG_GLYPHS[kind]}
     </span>
-    <div className="min-w-0 flex-1 text-[13px] leading-snug">{children}</div>
+    <div className="min-w-0 flex-1 text-[13px] leading-snug xl:text-[15px] 2xl:text-base">{children}</div>
   </motion.div>
 );
 
@@ -84,7 +84,7 @@ const WallVisual = ({ x, p, n, r, reduce }) => {
       transition={{ duration: reduce ? 0 : 0.25 }}
       className="space-y-3"
     >
-      <p className="font-terminal text-[13px]">
+      <p className="font-terminal text-[13px] xl:text-base 2xl:text-lg">
         {fmt(x)} = {fmt(n)} × ({fmt(r)} + {fmt(p)}) + {fmt(p)}
       </p>
 
@@ -140,7 +140,7 @@ const WallVisual = ({ x, p, n, r, reduce }) => {
         </motion.div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs xl:text-sm 2xl:text-base">
         <span className="flex items-center gap-1.5">
           <span className={`inline-block h-3 w-3 ${ui.pillar}`} /> Pilar: {fmt(p)}
         </span>
@@ -296,7 +296,7 @@ const Muros = () => {
 
   const fieldBox = (id, label, value, setter, error) => (
     <div>
-      <label htmlFor={id} className="mb-0.5 block text-xs">
+      <label htmlFor={id} className="mb-0.5 block text-xs xl:text-sm 2xl:text-base">
         {active === (id === "mw-x" ? "x" : "p") ? "▸ " : ""}
         {label}
       </label>
@@ -310,9 +310,9 @@ const Muros = () => {
         onFocus={() => setActive(id === "mw-x" ? "x" : "p")}
         placeholder={id === "mw-x" ? "0" : "1"}
         aria-invalid={Boolean(error)}
-        className={`${ui.field} px-2 py-1 text-right font-terminal text-xl`}
+        className={`${ui.field} px-2 py-1 text-right font-terminal text-xl xl:text-2xl 2xl:text-3xl`}
       />
-      {error && <p className="mt-0.5 text-xs text-[#c00000]">{error}</p>}
+      {error && <p className="mt-0.5 text-xs xl:text-sm text-[#c00000]">{error}</p>}
     </div>
   );
 
@@ -320,15 +320,12 @@ const Muros = () => {
     <main
       className={`${ui.desktop} ${ui.font} min-h-[100dvh] px-2 pb-4 pt-14 sm:px-4 lg:flex lg:h-[100dvh] lg:items-center lg:justify-center lg:overflow-hidden lg:pt-12`}
     >
-      <motion.section
-        initial={reduce ? false : { opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 26 }}
-        className={`${ui.window} mx-auto flex w-full max-w-6xl flex-col lg:h-full lg:max-h-[44rem]`}
+      <section
+        className={`${ui.window} mx-auto flex w-full max-w-6xl xl:max-w-7xl flex-col lg:h-full lg:max-h-[44rem] xl:max-h-[48rem]`}
       >
         <div className={ui.titlebar}>
           <BrickWall size={14} aria-hidden />
-          <h1 className="flex-1 truncate text-[13px]">Calculadora de muros</h1>
+          <h1 className="flex-1 truncate text-[13px] xl:text-[15px] 2xl:text-base">Calculadora de muros</h1>
           <span className={`${ui.titleBtn} cursor-default`} aria-hidden>
             _
           </span>
@@ -340,7 +337,7 @@ const Muros = () => {
           </Link>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2.5">
             {fieldBox("mw-x", "Largo del muro (X)", xStr, setXStr, errors.x)}
             {fieldBox("mw-p", "Ancho del pilar (P)", pStr, setPStr, errors.p)}
@@ -352,7 +349,7 @@ const Muros = () => {
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pressKey(key)}
-                  className={`${ui.btn} py-1.5 text-base font-bold ${
+                  className={`${ui.btn} py-1.5 text-base xl:text-lg 2xl:text-xl font-bold ${
                     key === "C" ? "text-[#c00000]" : ""
                   }`}
                 >
@@ -361,19 +358,19 @@ const Muros = () => {
               ))}
             </div>
 
-            <button type="submit" className={`${ui.btnDefault} px-3 py-2 text-sm`}>
+            <button type="submit" className={`${ui.btnDefault} px-3 py-2 text-sm xl:text-base 2xl:text-lg`}>
               Calcular combinaciones
             </button>
 
             <fieldset className={`${ui.etched} px-2 pb-2 pt-0`}>
-              <legend className="px-1 text-xs bg-[#C0C0C0]">Ejemplos</legend>
+              <legend className="px-1 text-xs xl:text-sm bg-[#C0C0C0]">Ejemplos</legend>
               <div className="flex flex-wrap gap-1.5">
                 {EXAMPLES.map((ex) => (
                   <button
                     key={`${ex.x}-${ex.p}`}
                     type="button"
                     onClick={() => applyExample(ex)}
-                    className={`${ui.btn} px-2 py-0.5 text-xs`}
+                    className={`${ui.btn} px-2 py-0.5 text-xs xl:text-sm 2xl:text-base`}
                   >
                     X={ex.x}, P={ex.p}
                   </button>
@@ -386,9 +383,9 @@ const Muros = () => {
             <AnimatePresence initial={false}>{messages}</AnimatePresence>
 
             {hasList ? (
-              <div className="flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+              <div className="flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]">
                 <div className={`${ui.inset} min-h-0 overflow-auto p-3 lg:order-2 ${ui.scroll}`}>
-                  <p className="mb-2 text-xs font-bold">Vista previa</p>
+                  <p className="mb-2 text-xs xl:text-sm 2xl:text-base font-bold">Vista previa</p>
                   {selected && (
                     <WallVisual
                       key={selected.n}
@@ -402,7 +399,7 @@ const Muros = () => {
                 </div>
 
                 <div className={`${ui.inset} flex min-h-0 flex-col lg:order-1`}>
-                  <div className="grid grid-cols-3 gap-px bg-[#808080] text-xs">
+                  <div className="grid grid-cols-3 gap-px bg-[#808080] text-xs xl:text-sm 2xl:text-[15px]">
                     <span className={ui.listHeader}>Repet. (N)</span>
                     <span className={ui.listHeader}>Relleno (R)</span>
                     <span className={ui.listHeader}>Pilares</span>
@@ -424,7 +421,7 @@ const Muros = () => {
                           initial={reduce ? false : { opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ duration: reduce ? 0 : 0.2, delay: reduce ? 0 : Math.min(i, 12) * 0.025 }}
-                          className={`grid w-full cursor-pointer grid-cols-3 px-2 py-0.5 text-left font-terminal tabular-nums ${
+                          className={`grid w-full cursor-pointer grid-cols-3 px-2 py-0.5 text-left font-terminal xl:text-base 2xl:text-lg tabular-nums ${
                             isSel ? ui.rowSelected : ui.rowIdle
                           }`}
                         >
@@ -438,7 +435,7 @@ const Muros = () => {
                 </div>
               </div>
             ) : (
-              <div className={`${ui.inset} flex-1 p-3 text-[13px] leading-relaxed`}>
+              <div className={`${ui.inset} flex-1 p-3 text-[13px] xl:text-base 2xl:text-lg leading-relaxed`}>
                 <p className="mb-2 font-bold">¿Cómo se usa?</p>
                 <ol className="list-decimal space-y-1 pl-5">
                   <li>Escribe el largo del muro.</li>
@@ -448,7 +445,7 @@ const Muros = () => {
                 <p className="mt-3">
                   El muro empieza y termina con un pilar. En medio se repite: relleno + pilar.
                 </p>
-                <p className="mt-3 font-terminal text-xs text-[#404040]">
+                <p className="mt-3 font-terminal text-xs xl:text-sm 2xl:text-base text-[#404040]">
                   X = N × (R + P) + P
                   <br />X largo · N repeticiones · R relleno · P pilar
                 </p>
@@ -457,7 +454,7 @@ const Muros = () => {
           </div>
         </div>
 
-        <div className="flex gap-1 p-1 text-xs">
+        <div className="flex gap-1 p-1 text-xs xl:text-sm 2xl:text-base">
           <span className={`${ui.statusCell} flex-1`}>{status}</span>
           {result && result.remaining !== undefined && (
             <span className={`${ui.statusCell} hidden font-terminal sm:block`}>
@@ -465,7 +462,7 @@ const Muros = () => {
             </span>
           )}
         </div>
-      </motion.section>
+      </section>
     </main>
   );
 };

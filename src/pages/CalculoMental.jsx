@@ -6,11 +6,18 @@ import { uiAmber as ui } from '../components/Layout/themes';
 import Squares from '../components/Effects/Squares';
 import { BorderGlowCard } from '../components/Effects/BorderGlowCard';
 
-const AMBER_RGB = [245, 179, 1];
+const ORANGE_RGB = [250, 148, 25];
 
 const shellProps = {
-  baseClass: 'bg-[#0c0a06]',
-  backdrop: <Squares color={AMBER_RGB} />,
+  baseClass: 'bg-[#1c1e23]',
+  backdrop: (
+    <Squares
+      color={ORANGE_RGB}
+      lineAlpha={0.22}
+      hoverAlpha={0.26}
+      vignetteColor="rgba(20,22,27,0.62)"
+    />
+  ),
 };
 
 const PantallaConfiguracion = ({ onIniciar }) => {
@@ -84,11 +91,11 @@ const PantallaConfiguracion = ({ onIniciar }) => {
   return (
     <PageShell maxWidth="max-w-3xl" {...shellProps}>
       <div className="my-auto py-2 font-mono">
-        <BorderGlowCard glowColor="#F5B301" className="w-full">
+        <BorderGlowCard glowColor="#FA9419" glassy className="w-full">
           <div className="relative z-10 space-y-6 p-5 text-white sm:p-6">
             <div>
               <h2 className={sectionTitle}>
-                <Brain size={18} className="text-[#F5B301]" /> OPERACIONES
+                <Brain size={18} className="text-[#FA9419]" /> OPERACIONES
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -102,7 +109,7 @@ const PantallaConfiguracion = ({ onIniciar }) => {
                     onClick={() => handleOperacionChange(op.id)}
                     className={`${optionClass(config.operaciones[op.id])} text-left`}
                   >
-                    <op.Icon size={18} strokeWidth={2.5} className="mr-2 inline-block align-[-3px] text-[#F5B301]" />
+                    <op.Icon size={18} strokeWidth={2.5} className="mr-2 inline-block align-[-3px] text-[#FA9419]" />
                     <span className="text-xs font-bold sm:text-sm">{op.label}</span>
                   </button>
                 ))}
@@ -117,7 +124,7 @@ const PantallaConfiguracion = ({ onIniciar }) => {
                 max="50"
                 value={config.cantidadPreguntas}
                 onChange={(e) => setConfig(prev => ({ ...prev, cantidadPreguntas: parseInt(e.target.value) }))}
-                className="w-full accent-[#F5B301]"
+                className="w-full accent-[#FA9419]"
               />
               <div className="mt-2 text-center">
                 <span className="text-2xl font-bold">{config.cantidadPreguntas}</span>
@@ -179,7 +186,7 @@ const PantallaConfiguracion = ({ onIniciar }) => {
 
             <div>
               <h2 className={sectionTitle}>
-                <Clock size={18} className="text-[#F5B301]" /> TIEMPO LÍMITE
+                <Clock size={18} className="text-[#FA9419]" /> TIEMPO LÍMITE
               </h2>
               <div className="grid grid-cols-4 gap-2">
                 {[30, 60, 120, 300].map(tiempo => (
@@ -388,13 +395,13 @@ const PantallaQuiz = ({ config, onTerminar, onTiempoAgotado }) => {
         <header className={`${ui.panel} mb-4 flex shrink-0 items-center justify-end px-4 py-2.5`}>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <Clock size={16} className="text-[#F5B301]" />
+              <Clock size={16} className="text-[#FA9419]" />
               <span className={`font-bold ${tiempoRestante < 10 ? 'text-rose-400' : ''}`}>
                 {Math.floor(tiempoRestante / 60)}:{(tiempoRestante % 60).toString().padStart(2, '0')}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Award size={16} className="text-[#F5B301]" />
+              <Award size={16} className="text-[#FA9419]" />
               <span className="font-bold">{puntaje}</span>
             </div>
           </div>
@@ -407,7 +414,7 @@ const PantallaQuiz = ({ config, onTerminar, onTiempoAgotado }) => {
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-1 rounded-full bg-[#F5B301] shadow-[0_0_10px_rgba(245,179,1,0.6)] transition-all"
+              className="h-1 rounded-full bg-[#FA9419] shadow-[0_0_10px_rgba(250,148,25,0.65)] transition-all"
               style={{ width: `${((preguntaActual + 1) / preguntas.length) * 100}%` }}
             />
           </div>
@@ -424,7 +431,7 @@ const PantallaQuiz = ({ config, onTerminar, onTiempoAgotado }) => {
                 <button
                   key={idx}
                   onClick={() => manejarRespuesta(opcion)}
-                  className={`${ui.optionIdle} cursor-pointer rounded-2xl border p-4 text-2xl font-bold transition-all duration-150 hover:border-[#F5B301]/60 hover:bg-[#F5B301]/10 active:scale-[0.97] sm:p-6 sm:text-3xl`}
+                  className={`${ui.optionIdle} cursor-pointer rounded-2xl border p-4 text-2xl font-bold transition-all duration-150 hover:border-[#FA9419]/65 hover:bg-[#FA9419]/15 active:scale-[0.97] sm:p-6 sm:text-3xl`}
                 >
                   {opcion}
                 </button>
@@ -442,7 +449,7 @@ const PantallaQuiz = ({ config, onTerminar, onTiempoAgotado }) => {
                     manejarRespuesta(respuestaActual);
                   }
                 }}
-                className={`w-full rounded-2xl border p-4 text-center font-mono text-2xl font-bold sm:p-6 sm:text-3xl ${ui.input} focus:border-[#F5B301]`}
+                className={`w-full rounded-2xl border p-4 text-center font-mono text-2xl font-bold sm:p-6 sm:text-3xl ${ui.input} focus:border-[#FA9419]`}
                 autoFocus
               />
             </div>
@@ -493,7 +500,7 @@ const PantallaEstadisticas = ({ resultados, config, tiempoAgotado, onReiniciar }
     })
     .join(', ');
 
-  const statBox = 'rounded-xl border border-white/10 bg-white/[0.03] p-4 text-center';
+  const statBox = 'rounded-xl border border-white/[0.12] bg-white/[0.05] backdrop-blur-xl p-4 text-center';
 
   return (
     <PageShell maxWidth="max-w-3xl" {...shellProps}>
@@ -511,7 +518,7 @@ const PantallaEstadisticas = ({ resultados, config, tiempoAgotado, onReiniciar }
           </div>
         )}
 
-        <BorderGlowCard glowColor="#F5B301" className="w-full">
+        <BorderGlowCard glowColor="#FA9419" glassy className="w-full">
           <div className="relative z-10 space-y-6 p-5 sm:p-6">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className={statBox}>
@@ -527,14 +534,14 @@ const PantallaEstadisticas = ({ resultados, config, tiempoAgotado, onReiniciar }
                 <span className={ui.label}>SIN RESPONDER</span>
               </div>
               <div className={statBox}>
-                <span className="block text-3xl font-bold text-[#F5B301]">{puntajeTotal}</span>
+                <span className="block text-3xl font-bold text-[#FA9419]">{puntajeTotal}</span>
                 <span className={ui.label}>PUNTAJE TOTAL</span>
               </div>
             </div>
 
             <div className="border-t border-white/[0.08] pt-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-bold tracking-widest">
-                <Settings size={18} className="text-[#F5B301]" /> CONFIGURACIÓN DEL QUIZ
+                <Settings size={18} className="text-[#FA9419]" /> CONFIGURACIÓN DEL QUIZ
               </h2>
 
               <div className="space-y-2 text-xs sm:text-sm">

@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from "react";
 
-const DEFAULT_COLOR = [59, 130, 246];
+const DEFAULT_COLOR = [168, 85, 247];
 
 const DotGrid = ({
   color = DEFAULT_COLOR,
-  gap = 30,
-  dotRadius = 1.4,
-  influence = 150,
+  gap = 28,
+  dotRadius = 1.9,
+  influence = 165,
+  baseAlpha = 0.24,
+  waveAlpha = 0.24,
   className = "",
 }) => {
   const canvasRef = useRef(null);
@@ -25,7 +27,7 @@ const DotGrid = ({
     const [r, g, b] = color;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.floor(width * dpr);
@@ -40,6 +42,7 @@ const DotGrid = ({
       const rows = Math.ceil(height / gap) + 1;
       const offX = (width - (cols - 1) * gap) / 2;
       const offY = (height - (rows - 1) * gap) / 2;
+      const infSq = influence * influence;
 
       for (let i = 0; i < cols; i++) {
         const x = offX + i * gap;
@@ -47,19 +50,19 @@ const DotGrid = ({
           const y = offY + j * gap;
 
           const wave = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.9 + (i + j) * 0.35);
-          let alpha = 0.1 + wave * 0.12;
+          let alpha = baseAlpha + wave * waveAlpha;
           let radius = dotRadius;
 
           const dx = x - mouse.x;
           const dy = y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < influence) {
-            const k = 1 - dist / influence;
-            alpha += k * 0.7;
-            radius += k * 2.4;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < infSq) {
+            const k = 1 - Math.sqrt(distSq) / influence;
+            alpha = Math.min(1, alpha + k * 0.65);
+            radius += k * 2.5;
           }
 
-          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -69,7 +72,7 @@ const DotGrid = ({
 
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (document.hidden || now - last < 33) return;
+      if (document.hidden || now - last < 45) return;
       last = now;
       draw(now);
     };
@@ -103,7 +106,7 @@ const DotGrid = ({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
     };
-  }, [color, gap, dotRadius, influence]);
+  }, [color, gap, dotRadius, influence, baseAlpha, waveAlpha]);
 
   return <canvas ref={canvasRef} className={`block h-full w-full ${className}`} />;
 };

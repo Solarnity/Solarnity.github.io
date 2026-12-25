@@ -1,261 +1,148 @@
-import { useRef, useEffect, useState } from 'react';
-import { Renderer, Program, Triangle, Mesh } from 'ogl';
+import React, { useMemo } from "react";
 
-const hexToRgb = hex => {
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return m ? [parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255] : [1, 1, 1];
+const ORIGIN_ANCHORS = {
+  "top-right": { x: "94%", y: "-8%", baseAngle: 225 },
+  "top-left": { x: "6%", y: "-8%", baseAngle: 135 },
+  "bottom-right": { x: "94%", y: "108%", baseAngle: 315 },
+  "bottom-left": { x: "6%", y: "108%", baseAngle: 45 },
 };
 
-const originToFlip = origin => {
-  switch (origin) {
-    case 'top-left': return [1, 0];
-    case 'bottom-right': return [0, 1];
-    case 'bottom-left': return [1, 1];
-    default: return [0, 0];
-  }
+const hexToRgba = (hex, alpha) => {
+  const clean = String(hex || "#ffffff").replace("#", "").trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean;
+  const num = parseInt(full.slice(0, 6), 16);
+  if (Number.isNaN(num)) return `rgba(255, 255, 255, ${alpha})`;
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
 const SideRays = ({
   speed = 2.5,
-  rayColor1 = '#EAB308',
-  rayColor2 = '#96c8ff',
+  rayColor1 = "#EAB308",
+  rayColor2 = "#96c8ff",
   intensity = 2,
   spread = 2,
-  origin = 'top-right',
+  origin = "top-right",
   tilt = 0,
-  saturation = 1.5,
+  saturation = 1.2,
   blend = 0.75,
-  falloff = 1.6,
   opacity = 1.0,
-  className = ''
+  className = "",
 }) => {
-  const containerRef = useRef(null);
-  const uniformsRef = useRef(null);
-  const rendererRef = useRef(null);
-  const animationIdRef = useRef(null);
-  const meshRef = useRef(null);
-  const cleanupFunctionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const observerRef = useRef(null);
+  const config = useMemo(() => {
+    const anchor = ORIGIN_ANCHORS[origin] || ORIGIN_ANCHORS["top-right"];
+    const clampedIntensity = Math.min(Math.max(intensity / 2.2, 0.45), 1.35);
+    const clampedBlend = Math.min(Math.max(blend, 0), 1);
+    const clampedOpacity = Math.min(Math.max(opacity, 0), 1);
+    const durA = Math.max(9, Math.min(24, 34 / Math.max(speed, 0.4)));
+    const durB = durA * 1.38;
+    const w1 = Math.min(0.58, (1 - clampedBlend * 0.45) * 0.56 * clampedIntensity);
+    const w2 = Math.min(0.5, (0.42 + clampedBlend * 0.5) * 0.48 * clampedIntensity);
+    const spreadScale = Math.min(Math.max(spread / 2, 0.7), 1.5);
+    const sat = Math.min(Math.max(saturation, 0.6), 1.6);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    observerRef.current = new IntersectionObserver(
-      entries => {
-        const entry = entries[0];
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.1 }
-    );
-
-    observerRef.current.observe(containerRef.current);
-
-    return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-        observerRef.current = null;
-      }
+    return {
+      anchor,
+      clampedOpacity,
+      durA,
+      durB,
+      w1,
+      w2,
+      spreadScale,
+      sat,
     };
-  }, []);
+  }, [speed, intensity, spread, origin, saturation, blend, opacity]);
 
-  useEffect(() => {
-    if (!isVisible || !containerRef.current) return;
-
-    if (cleanupFunctionRef.current) {
-      cleanupFunctionRef.current();
-      cleanupFunctionRef.current = null;
-    }
-
-    const initializeWebGL = async () => {
-      if (!containerRef.current) return;
-
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      if (!containerRef.current) return;
-
-      const renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio, 2),
-        alpha: true
-      });
-      rendererRef.current = renderer;
-
-      const gl = renderer.gl;
-      gl.canvas.style.width = '100%';
-      gl.canvas.style.height = '100%';
-
-      while (containerRef.current.firstChild) {
-        containerRef.current.removeChild(containerRef.current.firstChild);
-      }
-      containerRef.current.appendChild(gl.canvas);
-
-      const vert = `
-attribute vec2 position;
-void main() {
-  gl_Position = vec4(position, 0.0, 1.0);
-}`;
-
-      const frag = `precision highp float;
-
-uniform float iTime;
-uniform vec2 iResolution;
-uniform float iSpeed;
-uniform vec3 iRayColor1;
-uniform vec3 iRayColor2;
-uniform float iIntensity;
-uniform float iSpread;
-uniform float iFlipX;
-uniform float iFlipY;
-uniform float iTilt;
-uniform float iSaturation;
-uniform float iBlend;
-uniform float iFalloff;
-uniform float iOpacity;
-
-float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA, float seedB, float speed) {
-  vec2 sourceToCoord = coord - raySource;
-  float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
-  return clamp(
-    (0.45 + 0.15 * sin(cosAngle * seedA + iTime * speed)) +
-    (0.3 + 0.2 * cos(-cosAngle * seedB + iTime * speed)),
-    0.0, 1.0) *
-    clamp((iResolution.x - length(sourceToCoord)) / iResolution.x, 0.5, 1.0);
-}
-
-void main() {
-  vec2 fragCoord = gl_FragCoord.xy;
-  if (iFlipX > 0.5) fragCoord.x = iResolution.x - fragCoord.x;
-  if (iFlipY > 0.5) fragCoord.y = iResolution.y - fragCoord.y;
-
-  vec2 coord = vec2(fragCoord.x, iResolution.y - fragCoord.y);
-  vec2 rayPos = vec2(iResolution.x * 1.1, -0.5 * iResolution.y);
-
-  float tiltRad = iTilt * 3.14159265 / 180.0;
-  float cs = cos(tiltRad);
-  float sn = sin(tiltRad);
-  vec2 rel = coord - rayPos;
-  vec2 tiltedCoord = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs) + rayPos;
-
-  float halfSpread = iSpread * 0.275;
-  vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
-  vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
-
-  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
-  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
-
-  vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
-
-  float distanceToLight = length(fragCoord.xy - vec2(rayPos.x, iResolution.y - rayPos.y)) / iResolution.y;
-  float brightness = iIntensity * 0.4 / pow(max(distanceToLight, 0.001), iFalloff);
-  color.rgb *= brightness;
-
-  float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-  color.rgb = mix(vec3(gray), color.rgb, iSaturation);
-
-  color.a = max(color.r, max(color.g, color.b)) * iOpacity;
-  gl_FragColor = color;
-}`;
-
-      const [flipX, flipY] = originToFlip(origin);
-      const uniforms = {
-        iTime: { value: 0 },
-        iResolution: { value: [1, 1] },
-        iSpeed: { value: speed },
-        iRayColor1: { value: hexToRgb(rayColor1) },
-        iRayColor2: { value: hexToRgb(rayColor2) },
-        iIntensity: { value: intensity },
-        iSpread: { value: spread },
-        iFlipX: { value: flipX },
-        iFlipY: { value: flipY },
-        iTilt: { value: tilt },
-        iSaturation: { value: saturation },
-        iBlend: { value: blend },
-        iFalloff: { value: falloff },
-        iOpacity: { value: opacity }
-      };
-      uniformsRef.current = uniforms;
-
-      const geometry = new Triangle(gl);
-      const program = new Program(gl, { vertex: vert, fragment: frag, uniforms });
-      const mesh = new Mesh(gl, { geometry, program });
-      meshRef.current = mesh;
-
-      const updateSize = () => {
-        if (!containerRef.current || !renderer) return;
-        renderer.dpr = Math.min(window.devicePixelRatio, 2);
-        const { clientWidth: w, clientHeight: h } = containerRef.current;
-        renderer.setSize(w, h);
-        uniforms.iResolution.value = [w * renderer.dpr, h * renderer.dpr];
-      };
-
-      const loop = t => {
-        if (!rendererRef.current || !uniformsRef.current || !meshRef.current) return;
-        uniforms.iTime.value = t * 0.001;
-        try {
-          renderer.render({ scene: mesh });
-          animationIdRef.current = requestAnimationFrame(loop);
-        } catch (e) {
-          return;
-        }
-      };
-
-      window.addEventListener('resize', updateSize);
-      updateSize();
-      animationIdRef.current = requestAnimationFrame(loop);
-
-      cleanupFunctionRef.current = () => {
-        if (animationIdRef.current) {
-          cancelAnimationFrame(animationIdRef.current);
-          animationIdRef.current = null;
-        }
-        window.removeEventListener('resize', updateSize);
-        if (renderer) {
-          try {
-            const loseCtx = renderer.gl.getExtension('WEBGL_lose_context');
-            if (loseCtx) loseCtx.loseContext();
-            const canvas = renderer.gl.canvas;
-            if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
-          } catch (e) {}
-        }
-        rendererRef.current = null;
-        uniformsRef.current = null;
-        meshRef.current = null;
-      };
-    };
-
-    initializeWebGL();
-
-    return () => {
-      if (cleanupFunctionRef.current) {
-        cleanupFunctionRef.current();
-        cleanupFunctionRef.current = null;
-      }
-    };
-  }, [isVisible, speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
-
-  useEffect(() => {
-    if (!uniformsRef.current) return;
-    const u = uniformsRef.current;
-    u.iSpeed.value = speed;
-    u.iRayColor1.value = hexToRgb(rayColor1);
-    u.iRayColor2.value = hexToRgb(rayColor2);
-    u.iIntensity.value = intensity;
-    u.iSpread.value = spread;
-    const [flipX, flipY] = originToFlip(origin);
-    u.iFlipX.value = flipX;
-    u.iFlipY.value = flipY;
-    u.iTilt.value = tilt;
-    u.iSaturation.value = saturation;
-    u.iBlend.value = blend;
-    u.iFalloff.value = falloff;
-    u.iOpacity.value = opacity;
-  }, [speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
+  const { anchor, clampedOpacity, durA, durB, w1, w2, spreadScale, sat } = config;
+  const angle1 = anchor.baseAngle + tilt;
 
   return (
     <div
-      ref={containerRef}
-      className={`relative w-full h-full overflow-hidden pointer-events-none z-[3] ${className}`.trim()}
-    />
+      aria-hidden="true"
+      className={`relative h-full w-full overflow-hidden pointer-events-none select-none ${className}`.trim()}
+      style={{
+        opacity: clampedOpacity,
+        filter: sat !== 1 ? `saturate(${sat})` : undefined,
+        contain: "strict",
+      }}
+    >
+      {/* Luminous corner bloom */}
+      <div
+        className="absolute inset-0 will-change-[opacity]"
+        style={{
+          background: `
+            radial-gradient(ellipse ${Math.round(86 * spreadScale)}% ${Math.round(74 * spreadScale)}% at ${anchor.x} ${anchor.y},
+              ${hexToRgba(rayColor2, Math.min(0.62, w2 * 1.15))} 0%,
+              ${hexToRgba(rayColor1, Math.min(0.54, w1 * 0.96))} 34%,
+              ${hexToRgba(rayColor1, w1 * 0.34)} 64%,
+              transparent 86%)
+          `,
+          animation: `plgnm-ray-breathe ${durB.toFixed(1)}s ease-in-out infinite alternate`,
+        }}
+      />
+
+      {/* Primary volumetric light shafts */}
+      <div
+        className="absolute -inset-[28%] will-change-[transform,opacity]"
+        style={{
+          transformOrigin: `${anchor.x} ${anchor.y}`,
+          background: `conic-gradient(
+            from ${angle1 - 54}deg at ${anchor.x} ${anchor.y},
+            transparent 0deg,
+            ${hexToRgba(rayColor1, w1 * 0.76)} 14deg,
+            transparent 26deg,
+            ${hexToRgba(rayColor2, w2 * 0.92)} 42deg,
+            ${hexToRgba(rayColor1, w1 * 0.64)} 54deg,
+            transparent 68deg,
+            ${hexToRgba(rayColor2, w2 * 0.7)} 84deg,
+            transparent 104deg,
+            transparent 360deg
+          )`,
+          maskImage: `radial-gradient(circle at ${anchor.x} ${anchor.y}, rgba(0,0,0,1) 0%, rgba(0,0,0,0.68) 52%, transparent 86%)`,
+          WebkitMaskImage: `radial-gradient(circle at ${anchor.x} ${anchor.y}, rgba(0,0,0,1) 0%, rgba(0,0,0,0.68) 52%, transparent 86%)`,
+          animation: `plgnm-ray-sway-a ${durA.toFixed(1)}s ease-in-out infinite alternate`,
+        }}
+      />
+
+      {/* Secondary counter-drifting bright beams */}
+      <div
+        className="absolute -inset-[28%] will-change-[transform,opacity]"
+        style={{
+          transformOrigin: `${anchor.x} ${anchor.y}`,
+          background: `conic-gradient(
+            from ${angle1 - 44}deg at ${anchor.x} ${anchor.y},
+            transparent 0deg,
+            ${hexToRgba(rayColor2, w2 * 0.78)} 20deg,
+            transparent 36deg,
+            ${hexToRgba(rayColor1, w1 * 0.8)} 58deg,
+            transparent 76deg,
+            ${hexToRgba(rayColor2, w2 * 0.5)} 94deg,
+            transparent 112deg,
+            transparent 360deg
+          )`,
+          maskImage: `radial-gradient(circle at ${anchor.x} ${anchor.y}, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 56%, transparent 88%)`,
+          WebkitMaskImage: `radial-gradient(circle at ${anchor.x} ${anchor.y}, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 56%, transparent 88%)`,
+          animation: `plgnm-ray-sway-b ${durB.toFixed(1)}s ease-in-out infinite alternate`,
+        }}
+      />
+
+      {/* Soft edge vignette */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 100% 100% at 50% 50%, transparent 52%, rgba(6,6,6,0.38) 100%)",
+        }}
+      />
+    </div>
   );
 };
 

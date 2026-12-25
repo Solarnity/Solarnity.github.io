@@ -10,7 +10,8 @@ import {
   Radio,
   Binary,
   BrickWall,
-  Disc3
+  Disc3,
+  Grid3x3
 } from "lucide-react";
 
 import { Navbar } from "./components/Navigation/Navbar";
@@ -24,6 +25,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const Cuestionario = lazy(() => import("./pages/Cuestionario"));
 const CalculoMental = lazy(() => import("./pages/CalculoMental"));
 const Muros = lazy(() => import("./pages/Muros"));
+const Bingo = lazy(() => import("./pages/Bingo"));
 const Secret = lazy(() => import("./pages/Secret"));
 const Digital = lazy(() => import("./pages/Digital"));
 const Archive = lazy(() => import("./pages/Archive"));
@@ -79,11 +81,22 @@ export const APP_ROUTES = [
     path: "/muros",
     route: "/muros",
     hidden: false,
-    tag: "NUEVO",
     icon: <BrickWall size={24} />,
     description:
       "Calculadora de distribución simétrica de pilares y relleno para construir muros en Minecraft, con visualización.",
     element: <Muros />,
+  },
+  {
+    name: "Bingo",
+    title: "Bingo",
+    path: "/bingo",
+    route: "/bingo",
+    hidden: false,
+    tag: "NUEVO",
+    icon: <Grid3x3 size={24} />,
+    description:
+      "Crea cartones de bingo de predicciones personalizables con estilos, tipografías, espacios libres, fotos y exportación a PNG.",
+    element: <Bingo />,
   },
   {
     name: "Terminal",

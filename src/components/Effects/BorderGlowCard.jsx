@@ -4,6 +4,7 @@ export const BorderGlowCard = ({
   children,
   className = "",
   glowColor = "#E23F31",
+  glassy = false,
   onClick,
 }) => {
   const cardRef = useRef(null);
@@ -116,11 +117,11 @@ export const BorderGlowCard = ({
       />
 
       <div
-        className="relative z-[4] flex h-full w-full flex-col justify-between overflow-hidden
-          rounded-[27px] border border-white/[0.035] bg-[#151515]/[0.62] backdrop-blur-xl
-          shadow-[0_12px_40px_rgba(0,0,0,0.14)] transition-[background-color,box-shadow] duration-500
-          ease-[cubic-bezier(0.22,1,0.36,1)] group-[.is-hovered]:bg-[#171717]/[0.60] group-[.is-hovered]:shadow-[0_14px_45px_rgba(0,0,0,0.17)]
-        "
+        className={`relative z-[4] flex h-full w-full flex-col justify-between overflow-hidden rounded-[27px] transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          glassy
+            ? "border border-white/[0.13] bg-white/[0.055] backdrop-blur-2xl shadow-[0_18px_55px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.16)] group-[.is-hovered]:bg-white/[0.07]"
+            : "border border-white/[0.035] bg-[#151515]/[0.62] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.14)] group-[.is-hovered]:bg-[#171717]/[0.60] group-[.is-hovered]:shadow-[0_14px_45px_rgba(0,0,0,0.17)]"
+        }`}
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[110px] rounded-t-[27px]
